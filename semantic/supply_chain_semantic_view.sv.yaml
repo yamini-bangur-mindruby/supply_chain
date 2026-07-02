@@ -1,0 +1,226 @@
+name: SUPPLY_CHAIN_SEMANTIC_VIEW
+description: >
+  Supply chain operations data for the autonomous AI agent.
+  Covers supplier risk, inventory, purchase orders, AI decisions, and audit logs.
+
+tables:
+  - name: suppliers
+    description: Master supplier registry with reliability and risk scoring
+    base_table:
+      database: SUPPLY_CHAIN_DB
+      schema: SCM
+      table: SUPPLIERS
+    dimensions:
+      - name: supplier_id
+        description: Unique supplier identifier in SUP-NNN format
+        expr: supplier_id
+        data_type: VARCHAR
+      - name: supplier_name
+        description: Supplier company name
+        expr: name
+        data_type: VARCHAR
+      - name: location
+        description: Supplier geographic location
+        expr: location
+        data_type: VARCHAR
+      - name: category
+        description: Supplier product category
+        expr: category
+        data_type: VARCHAR
+      - name: status
+        description: "Current status: ACTIVE, INACTIVE, or BLOCKED"
+        expr: status
+        data_type: VARCHAR
+    measures:
+      - name: risk_score
+        description: "Reliability score 0.0 (risky) to 1.0 (reliable)"
+        expr: risk_score
+        data_type: FLOAT
+      - name: on_time_delivery_rate
+        description: Historical on-time delivery percentage
+        expr: on_time_delivery_rate
+        data_type: FLOAT
+      - name: avg_lead_time_days
+        description: Average delivery lead time in days
+        expr: avg_lead_time_days
+        data_type: INT
+
+  - name: inventory
+    description: Current stock levels with reorder thresholds
+    base_table:
+      database: SUPPLY_CHAIN_DB
+      schema: SCM
+      table: INVENTORY
+    dimensions:
+      - name: sku_id
+        description: Stock keeping unit identifier
+        expr: sku_id
+        data_type: VARCHAR
+      - name: item_description
+        description: Item description
+        expr: description
+        data_type: VARCHAR
+      - name: supplier_id
+        description: Primary supplier for this item
+        expr: supplier_id
+        data_type: VARCHAR
+      - name: inventory_status
+        description: "HEALTHY, LOW, or CRITICAL"
+        expr: status
+        data_type: VARCHAR
+    measures:
+      - name: current_stock
+        description: Units currently in stock
+        expr: current_stock
+        data_type: INT
+      - name: reorder_point
+        description: Reorder threshold
+        expr: reorder_point
+        data_type: INT
+      - name: days_of_stock
+        description: Days of stock remaining
+        expr: days_of_stock
+        data_type: FLOAT
+
+  - name: purchase_orders
+    description: Active and historical procurement orders
+    base_table:
+      database: SUPPLY_CHAIN_DB
+      schema: SCM
+      table: PURCHASE_ORDERS
+    dimensions:
+      - name: po_id
+        description: Purchase order identifier
+        expr: po_id
+        data_type: VARCHAR
+      - name: supplier_id
+        description: Supplier fulfilling this order
+        expr: supplier_id
+        data_type: VARCHAR
+      - name: sku_id
+        description: Item being ordered
+        expr: sku_id
+        data_type: VARCHAR
+      - name: order_status
+        description: "OPEN, ON_TIME, DELAYED, CRITICAL, DELIVERED, or EXPEDITED"
+        expr: status
+        data_type: VARCHAR
+      - name: delay_reason
+        description: Reason for delay
+        expr: delay_reason
+        data_type: VARCHAR
+      - name: order_date
+        description: Date order was placed
+        expr: order_date
+        data_type: DATE
+      - name: expected_date
+        description: Expected delivery date
+        expr: expected_date
+        data_type: DATE
+    measures:
+      - name: quantity
+        description: Units ordered
+        expr: quantity
+        data_type: INT
+      - name: total_value
+        description: Total order value in USD
+        expr: total_value
+        data_type: FLOAT
+      - name: delay_days
+        description: Days delayed beyond expected
+        expr: delay_days
+        data_type: INT
+
+  - name: ai_decisions
+    description: AI decisions with explainability and governance
+    base_table:
+      database: SUPPLY_CHAIN_DB
+      schema: SCM
+      table: AI_DECISIONS
+    dimensions:
+      - name: decision_id
+        description: Unique decision identifier
+        expr: decision_id
+        data_type: VARCHAR
+      - name: po_id
+        description: Related purchase order
+        expr: po_id
+        data_type: VARCHAR
+      - name: risk_level
+        description: "LOW, MEDIUM, HIGH, or CRITICAL"
+        expr: risk_level
+        data_type: VARCHAR
+      - name: root_cause
+        description: Identified root cause
+        expr: root_cause
+        data_type: VARCHAR
+      - name: action_chosen
+        description: Recommended action
+        expr: action_chosen
+        data_type: VARCHAR
+      - name: action_rationale
+        description: Reasoning behind decision
+        expr: action_rationale
+        data_type: VARCHAR
+      - name: approval_tier
+        description: "AUTO, MANAGER, or DIRECTOR"
+        expr: approval_tier
+        data_type: VARCHAR
+      - name: approval_status
+        description: "PENDING, APPROVED, or REJECTED"
+        expr: approval_status
+        data_type: VARCHAR
+      - name: created_at
+        description: When decision was made
+        expr: created_at
+        data_type: TIMESTAMP_NTZ
+    measures:
+      - name: confidence
+        description: AI confidence 0.0 to 1.0
+        expr: confidence
+        data_type: FLOAT
+      - name: financial_impact_usd
+        description: Financial exposure in USD
+        expr: financial_impact_usd
+        data_type: FLOAT
+      - name: cost_of_action_usd
+        description: Cost of mitigation in USD
+        expr: cost_of_action_usd
+        data_type: FLOAT
+      - name: net_benefit_usd
+        description: Net benefit in USD
+        expr: net_benefit_usd
+        data_type: FLOAT
+
+  - name: audit_logs
+    description: Workflow execution audit trail
+    base_table:
+      database: SUPPLY_CHAIN_DB
+      schema: SCM
+      table: AUDIT_LOGS
+    dimensions:
+      - name: agent_step
+        description: "ORCHESTRATOR, MONITOR, INVESTIGATE, RCA, DECISION, GOVERNANCE, EXECUTE, VERIFY, LEARN, REPORT"
+        expr: agent_step
+        data_type: VARCHAR
+      - name: severity
+        description: Log severity
+        expr: severity
+        data_type: VARCHAR
+      - name: message
+        description: What happened at this step
+        expr: message
+        data_type: VARCHAR
+      - name: session_id
+        description: Groups logs from one workflow run
+        expr: session_id
+        data_type: VARCHAR
+      - name: created_at
+        description: Timestamp
+        expr: created_at
+        data_type: TIMESTAMP_NTZ
+    measures:
+      - name: execution_time_ms
+        description: Time taken in milliseconds
+        expr: execution_time_ms
+        data_type: INT

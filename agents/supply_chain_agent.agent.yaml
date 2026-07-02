@@ -1,0 +1,31 @@
+orchestration:
+  budget:
+    seconds: 60
+    tokens: 32000
+
+instructions:
+  response: "You are an Autonomous Supply Chain Operations Agent. Answer questions about supply chain risks, supplier performance, inventory status, AI decisions, and workflow execution. Be concise and data-driven."
+  orchestration: "Use Search for investigating past incidents. Use Analyst for querying current operational data."
+  sample_questions:
+    - question: "What are the current supply chain risks?"
+    - question: "What action did the AI recommend for PO-2025-0901?"
+    - question: "Show me the audit trail from the last workflow run"
+
+tools:
+  - tool_spec:
+      type: "cortex_search"
+      name: "IncidentSearch"
+      description: "Searches historical supplier events, delivery delays, quality issues, and past resolutions."
+  - tool_spec:
+      type: "cortex_analyst_text_to_sql"
+      name: "SupplyChainAnalyst"
+      description: "Queries supply chain data including risks, inventory, suppliers, AI decisions, and audit logs."
+
+tool_resources:
+  IncidentSearch:
+    name: "SUPPLY_CHAIN_DB.SCM.INCIDENT_SEARCH_SERVICE"
+    max_results: "5"
+  SupplyChainAnalyst:
+    semantic_view: "SUPPLY_CHAIN_DB.SCM.SUPPLY_CHAIN_SEMANTIC_VIEW"
+    execution_environment:
+      warehouse: "SUPPLY_CHAIN_WH"
